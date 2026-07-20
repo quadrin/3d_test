@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jerusalem: Age of Herod — Magical Sandbox</title>
+<style>
+  :root {
+    --gold: #c9a227;
+    --gold-bright: #f2d060;
+    --parchment: #f6e7c1;
+    --ink: #3a2a12;
+    --purple: #4b2a72;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0e1a; }
+  body { font-family: Georgia, 'Times New Roman', serif; user-select: none; }
+  #game { position: fixed; inset: 0; display: block; cursor: grab; }
+  #game.dragging { cursor: grabbing; }
+
+  /* ---------- Intro overlay ---------- */
+  #intro {
+    position: fixed; inset: 0; z-index: 30;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 35%, #2a1d4e 0%, #120b26 70%, #08051a 100%);
+    color: var(--parchment); text-align: center; padding: 24px;
+  }
+  #intro h1 {
+    font-size: clamp(30px, 6vw, 58px); color: var(--gold-bright);
+    text-shadow: 0 3px 0 #6b4d00, 0 6px 18px rgba(0,0,0,.7);
+    letter-spacing: 1px; margin-bottom: 8px;
+  }
+  #intro h2 { font-size: clamp(15px, 2.4vw, 22px); font-style: italic; font-weight: normal; color: #cdb8ee; margin-bottom: 26px; }
+  #intro .scrollbox {
+    background: linear-gradient(#fdf3d7, #ecd9a8); color: var(--ink);
+    border: 3px solid var(--gold); border-radius: 14px;
+    box-shadow: 0 0 0 3px #7a5c12, 0 10px 30px rgba(0,0,0,.6);
+    padding: 18px 30px; max-width: 560px; line-height: 1.65; font-size: 15px;
+    margin-bottom: 28px;
+  }
+  #intro .scrollbox b { color: var(--purple); }
+  #startBtn {
+    font-family: inherit; font-size: 22px; font-weight: bold; color: #fff8e0;
+    background: linear-gradient(#8a5fc9, #4b2a72);
+    border: 3px solid var(--gold-bright); border-radius: 999px;
+    padding: 14px 44px; cursor: pointer;
+    box-shadow: 0 0 0 3px #5a3d85, 0 8px 20px rgba(0,0,0,.55);
+    text-shadow: 0 2px 3px rgba(0,0,0,.5);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  #startBtn:hover { transform: scale(1.06); box-shadow: 0 0 0 3px #5a3d85, 0 10px 26px rgba(0,0,0,.65), 0 0 24px rgba(242,208,96,.5); }
+
+  /* ---------- HUD ---------- */
+  #hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; display: none; }
+
+  #zoneBanner {
+    position: absolute; top: 22px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(#fdf3d7, #e8d29a);
+    border: 3px solid var(--gold); border-radius: 12px;
+    box-shadow: 0 0 0 2px #7a5c12, 0 6px 14px rgba(0,0,0,.45);
+    color: var(--ink); font-size: 22px; font-weight: bold; letter-spacing: .5px;
+    padding: 8px 34px; opacity: 0; transition: opacity .6s ease;
+    white-space: nowrap;
+  }
+  #zoneBanner.show { opacity: 1; }
+
+  #scrollCounter {
+    position: absolute; top: 24px; right: 24px;
+    background: linear-gradient(#fdf3d7, #e8d29a);
+    border: 3px solid var(--gold); border-radius: 12px;
+    box-shadow: 0 0 0 2px #7a5c12, 0 5px 12px rgba(0,0,0,.4);
+    color: var(--ink); font-size: 20px; font-weight: bold;
+    padding: 8px 16px;
+  }
+
+  .orbs { position: absolute; left: 22px; bottom: 20px; display: flex; gap: 14px; align-items: flex-end; }
+  .orb {
+    width: 92px; height: 92px; border-radius: 50%;
+    border: 4px solid var(--gold);
+    box-shadow: 0 0 0 2px #7a5c12, inset 0 -10px 18px rgba(0,0,0,.35), 0 6px 14px rgba(0,0,0,.5);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 26px; font-weight: bold; text-shadow: 0 2px 4px rgba(0,0,0,.6);
+    position: relative; overflow: hidden;
+  }
+  .orb::after {
+    content: ''; position: absolute; top: 8px; left: 16px; width: 34px; height: 20px;
+    background: rgba(255,255,255,.45); border-radius: 50%; transform: rotate(-20deg);
+  }
+  #healthOrb { background: radial-gradient(circle at 35% 30%, #ff9d8a, #d43a2f 60%, #7c130c); }
+  #manaOrb   { background: radial-gradient(circle at 35% 30%, #9ec8ff, #2f6bd4 60%, #0c2c7c); width: 76px; height: 76px; font-size: 21px; }
+
+  #spellCard {
+    position: absolute; right: 24px; bottom: 20px;
+    width: 118px; height: 158px; border-radius: 14px;
+    background: linear-gradient(#3d2a63, #241540);
+    border: 4px solid var(--gold-bright);
+    box-shadow: 0 0 0 2px #7a5c12, 0 8px 18px rgba(0,0,0,.55);
+    color: var(--parchment); text-align: center; padding-top: 12px;
+  }
+  #spellCard .icon { font-size: 46px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.6)); }
+  #spellCard .name { font-size: 15px; font-weight: bold; color: var(--gold-bright); margin-top: 6px; }
+  #spellCard .hint { font-size: 11px; margin-top: 6px; color: #cdb8ee; font-style: italic; }
+  #spellCard .cost { position: absolute; top: -12px; left: -12px; width: 34px; height: 34px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #9ec8ff, #2f6bd4 60%, #0c2c7c);
+    border: 3px solid var(--gold); color: #fff; font-size: 15px; font-weight: bold;
+    display: flex; align-items: center; justify-content: center; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+
+  #toast {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -140px);
+    color: var(--gold-bright); font-size: 26px; font-weight: bold; text-align: center;
+    text-shadow: 0 2px 4px rgba(0,0,0,.8), 0 0 18px rgba(242,208,96,.55);
+    opacity: 0; transition: opacity .5s ease; pointer-events: none; white-space: nowrap;
+  }
+  #toast.show { opacity: 1; }
+
+  #controlsHint {
+    position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+    color: rgba(255,248,224,.85); font-size: 13px; text-shadow: 0 1px 3px rgba(0,0,0,.8);
+    background: rgba(20,12,40,.45); padding: 6px 16px; border-radius: 999px;
+  }
+</style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud">
+    <div id="zoneBanner"></div>
+    <div id="scrollCounter">📜 <span id="scrolls">0</span> / <span id="scrollsTotal">12</span></div>
+    <div class="orbs">
+      <div class="orb" id="healthOrb"><span id="healthNum">100</span></div>
+      <div class="orb" id="manaOrb"><span id="manaNum">100</span></div>
+    </div>
+    <div id="spellCard">
+      <div class="cost">10</div>
+      <div class="icon">✨</div>
+      <div class="name">Ember Bolt</div>
+      <div class="hint">click to cast</div>
+    </div>
+    <div id="toast"></div>
+    <div id="controlsHint">WASD move &nbsp;·&nbsp; drag mouse to look &nbsp;·&nbsp; wheel zoom &nbsp;·&nbsp; space jump &nbsp;·&nbsp; click cast</div>
+  </div>
+
+  <div id="intro">
+    <h1>Jerusalem: Age of Herod</h1>
+    <h2>a magical sandbox in the Holy City, ca. 20 BCE</h2>
+    <div class="scrollbox">
+      A young wizard arrives at the gates of Jerusalem at the height of Herod's great
+      building works. The <b>Second Temple</b> gleams with gold upon its mighty platform,
+      the <b>three towers</b> of the royal palace watch over the west, and the
+      <b>Mount of Olives</b> rises beyond the Kidron Valley.<br><br>
+      Explore the city and recover the <b>12 lost scrolls</b> scattered through its
+      streets, courts, and hills.
+    </div>
+    <button id="startBtn">⚡ Enter the City</button>
+  </div>
+
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js" } }
+  </script>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
