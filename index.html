@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jerusalem: Age of Herod — Magical Sandbox</title>
+<title>Jerusalem: Age of Herod — 3D Sandbox</title>
 <style>
   :root {
     --gold: #c9a227;
@@ -30,7 +30,7 @@
     text-shadow: 0 3px 0 #6b4d00, 0 6px 18px rgba(0,0,0,.7);
     letter-spacing: 1px; margin-bottom: 8px;
   }
-  #intro h2 { font-size: clamp(15px, 2.4vw, 22px); font-style: italic; font-weight: normal; color: #cdb8ee; margin-bottom: 26px; }
+  #intro h2 { font-size: clamp(15px, 2.4vw, 22px); font-style: italic; font-weight: normal; color: #d8c9a8; margin-bottom: 26px; }
   #intro .scrollbox {
     background: linear-gradient(#fdf3d7, #ecd9a8); color: var(--ink);
     border: 3px solid var(--gold); border-radius: 14px;
@@ -87,7 +87,7 @@
     background: rgba(255,255,255,.45); border-radius: 50%; transform: rotate(-20deg);
   }
   #healthOrb { background: radial-gradient(circle at 35% 30%, #ff9d8a, #d43a2f 60%, #7c130c); }
-  #manaOrb   { background: radial-gradient(circle at 35% 30%, #9ec8ff, #2f6bd4 60%, #0c2c7c); width: 76px; height: 76px; font-size: 21px; }
+  #manaOrb   { background: radial-gradient(circle at 35% 30%, #b8eca0, #4a9e3a 60%, #14501a); width: 76px; height: 76px; font-size: 21px; }
 
   #spellCard {
     position: absolute; right: 24px; bottom: 20px;
@@ -101,7 +101,7 @@
   #spellCard .name { font-size: 15px; font-weight: bold; color: var(--gold-bright); margin-top: 6px; }
   #spellCard .hint { font-size: 11px; margin-top: 6px; color: #cdb8ee; font-style: italic; }
   #spellCard .cost { position: absolute; top: -12px; left: -12px; width: 34px; height: 34px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #9ec8ff, #2f6bd4 60%, #0c2c7c);
+    background: radial-gradient(circle at 35% 30%, #b8eca0, #4a9e3a 60%, #14501a);
     border: 3px solid var(--gold); color: #fff; font-size: 15px; font-weight: bold;
     display: flex; align-items: center; justify-content: center; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
 
@@ -132,26 +132,26 @@
     </div>
     <div id="spellCard">
       <div class="cost">10</div>
-      <div class="icon">✨</div>
-      <div class="name">Ember Bolt</div>
-      <div class="hint">click to cast</div>
+      <div class="icon">🪨</div>
+      <div class="name">Sling Stone</div>
+      <div class="hint">click to sling</div>
     </div>
     <div id="toast"></div>
-    <div id="controlsHint">WASD move &nbsp;·&nbsp; drag mouse to look &nbsp;·&nbsp; wheel zoom &nbsp;·&nbsp; space jump &nbsp;·&nbsp; click cast</div>
+    <div id="controlsHint">WASD move &nbsp;·&nbsp; drag mouse to look &nbsp;·&nbsp; wheel zoom &nbsp;·&nbsp; space jump &nbsp;·&nbsp; click to sling</div>
   </div>
 
   <div id="intro">
     <h1>Jerusalem: Age of Herod</h1>
-    <h2>a magical sandbox in the Holy City, ca. 20 BCE</h2>
+    <h2>a 3D sandbox in the Holy City, ca. 20 BCE</h2>
     <div class="scrollbox">
-      A young wizard arrives at the gates of Jerusalem at the height of Herod's great
+      A young traveler arrives at the gates of Jerusalem at the height of Herod's great
       building works. The <b>Second Temple</b> gleams with gold upon its mighty platform,
       the <b>three towers</b> of the royal palace watch over the west, and the
       <b>Mount of Olives</b> rises beyond the Kidron Valley.<br><br>
       Explore the city and recover the <b>12 lost scrolls</b> scattered through its
       streets, courts, and hills.
     </div>
-    <button id="startBtn">⚡ Enter the City</button>
+    <button id="startBtn">🏛 Enter the City</button>
   </div>
 
   <script type="importmap">
