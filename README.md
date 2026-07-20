@@ -23,7 +23,7 @@ vendored in `vendor/`.
 
 | Input | Action |
 |---|---|
-| **W A S D** | move (hold **Shift** to sprint) |
+| **Arrow keys** | move (hold **Shift** to sprint) |
 | **drag mouse** | orbit camera |
 | **scroll wheel** | zoom |
 | **Space** | jump |

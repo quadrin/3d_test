@@ -1054,7 +1054,10 @@ function slingStone() {
 
 // ---------------------------------------------------------------- input
 const keys = {};
-window.addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'Space') e.preventDefault(); });
+window.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+});
 window.addEventListener('keyup', e => { keys[e.code] = false; });
 
 let camYaw = 0, camPitch = 0.32, camDist = 13;   // yaw 0 = camera south of player, looking north at the temple
@@ -1168,8 +1171,8 @@ function animate() {
   // --- player movement
   let moveX = 0, moveZ = 0;
   if (state.started) {
-    const f = (keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0);
-    const s = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0);
+    const f = (keys['ArrowUp'] ? 1 : 0) - (keys['ArrowDown'] ? 1 : 0);
+    const s = (keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0);
     if (f || s) {
       const speed = keys['ShiftLeft'] || keys['ShiftRight'] ? 26 : 17;
       const sin = Math.sin(camYaw), cos = Math.cos(camYaw);
